@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { UserModel } from '../models/user.model';
 import { comparePassword, hashPassword } from '../utils/hash';
 import { signToken } from '../utils/jwt';
-import { createUserWithOtp, issueOtpForUser, issueResetToken } from '../services/user.service';
+import { createUserWithOtp, issueResetToken } from '../services/user.service';
 
 export const register = async (req: Request, res: Response) => {
   const { email, password } = req.body as { email: string; password: string };
@@ -25,6 +25,9 @@ export const verifyRegisterOtp = async (req: Request, res: Response) => {
   return res.json({ message: 'Email verified successfully' });
 };
 
+// Login OTP currently uses the same OTP verification flow as registration OTP.
+export const verifyLoginOtp = verifyRegisterOtp;
+
 export const login = async (req: Request, res: Response) => {
   const { email, password } = req.body as { email: string; password: string };
   const user = await UserModel.findOne({ email });
@@ -37,22 +40,7 @@ export const login = async (req: Request, res: Response) => {
     return res.status(403).json({ message: 'Please verify your email first using register OTP' });
   }
 
-  await issueOtpForUser(String(user._id));
-  return res.status(202).json({ message: 'OTP has been sent to your email', requiresOtp: true, email: user.email });
-};
-
-export const verifyLoginOtp = async (req: Request, res: Response) => {
-  const { email, otp } = req.body as { email: string; otp: string };
-  const user = await UserModel.findOne({ email });
-  if (!user || user.otpCode !== otp || !user.otpExpiresAt || user.otpExpiresAt.getTime() < Date.now()) {
-    return res.status(400).json({ message: 'Invalid or expired OTP' });
-  }
-
-  user.otpCode = undefined;
-  user.otpExpiresAt = undefined;
-  await user.save();
-
-  const token = signToken({ sub: String(user._id), email: user.email });
+  const token = signToken({ sub: String(user._id), email: user.email, role: user.role });
   return res.json({ token });
 };
 

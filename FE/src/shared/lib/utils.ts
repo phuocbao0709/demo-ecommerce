@@ -5,21 +5,17 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export type Theme = 'light' | 'dark' | 'system';
+export type Theme = 'light';
 
 export function getTheme(): Theme {
-  return (localStorage.getItem('theme') as Theme) ?? 'system';
+  return 'light';
 }
 
 export function setTheme(theme: Theme) {
-  localStorage.setItem('theme', theme);
   applyTheme(theme);
 }
 
-export function applyTheme(theme: Theme) {
+export function applyTheme(_theme: Theme) {
   const root = document.documentElement;
-  const isDark =
-    theme === 'dark' ||
-    (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  root.classList.toggle('dark', isDark);
+  root.classList.remove('dark');
 }

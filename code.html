@@ -1,0 +1,1128 @@
+<!doctype html>
+
+<html class="light" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Order Management | E-Comm Admin</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      .material-symbols-outlined {
+        font-variation-settings:
+          "FILL" 0,
+          "wght" 400,
+          "GRAD" 0,
+          "opsz" 24;
+        vertical-align: middle;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f8f9ff;
+      }
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+      }
+      .glass-card {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+      }
+    </style>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-secondary": "#ffffff",
+              "inverse-surface": "#213145",
+              "secondary-container": "#6cf8bb",
+              "surface-container": "#e5eeff",
+              "on-primary-fixed": "#0f0069",
+              "primary-container": "#4f46e5",
+              outline: "#777587",
+              "on-background": "#0b1c30",
+              "surface-container-highest": "#d3e4fe",
+              "tertiary-fixed-dim": "#ffb95f",
+              "primary-fixed": "#e2dfff",
+              "on-tertiary-fixed": "#2a1700",
+              "on-surface-variant": "#464555",
+              error: "#ba1a1a",
+              background: "#f8f9ff",
+              "on-error-container": "#93000a",
+              "outline-variant": "#c7c4d8",
+              "on-primary": "#ffffff",
+              "inverse-primary": "#c3c0ff",
+              "error-container": "#ffdad6",
+              "on-tertiary": "#ffffff",
+              "tertiary-fixed": "#ffddb8",
+              "on-secondary-fixed-variant": "#005236",
+              "on-surface": "#0b1c30",
+              "on-secondary-fixed": "#002113",
+              "surface-container-high": "#dce9ff",
+              surface: "#f8f9ff",
+              "tertiary-container": "#885500",
+              "surface-tint": "#4d44e3",
+              "surface-bright": "#f8f9ff",
+              primary: "#3525cd",
+              "on-error": "#ffffff",
+              tertiary: "#684000",
+              "secondary-fixed-dim": "#4edea3",
+              "surface-variant": "#d3e4fe",
+              "on-primary-fixed-variant": "#3323cc",
+              "on-primary-container": "#dad7ff",
+              "surface-container-low": "#eff4ff",
+              "surface-container-lowest": "#ffffff",
+              "on-tertiary-fixed-variant": "#653e00",
+              "inverse-on-surface": "#eaf1ff",
+              "on-secondary-container": "#00714d",
+              "surface-dim": "#cbdbf5",
+              secondary: "#006c49",
+              "on-tertiary-container": "#ffd4a4",
+              "primary-fixed-dim": "#c3c0ff",
+              "secondary-fixed": "#6ffbbe",
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              full: "9999px",
+            },
+            spacing: {
+              gutter: "16px",
+              sm: "8px",
+              xs: "4px",
+              lg: "24px",
+              base: "4px",
+              "margin-mobile": "16px",
+              "margin-desktop": "32px",
+              md: "16px",
+              xl: "40px",
+            },
+            fontFamily: {
+              "data-mono": ["JetBrains Mono"],
+              "label-md": ["Inter"],
+              "headline-md": ["Inter"],
+              "body-md": ["Inter"],
+              "body-lg": ["Inter"],
+              "headline-lg": ["Inter"],
+            },
+            fontSize: {
+              "data-mono": ["14px", { lineHeight: "20px", fontWeight: "500" }],
+              "label-md": [
+                "12px",
+                {
+                  lineHeight: "16px",
+                  letterSpacing: "0.05em",
+                  fontWeight: "600",
+                },
+              ],
+              "headline-md": [
+                "20px",
+                {
+                  lineHeight: "28px",
+                  letterSpacing: "-0.01em",
+                  fontWeight: "600",
+                },
+              ],
+              "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+              "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+              "headline-lg": [
+                "30px",
+                {
+                  lineHeight: "38px",
+                  letterSpacing: "-0.02em",
+                  fontWeight: "700",
+                },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="bg-background text-on-surface">
+    <!-- SideNavBar (Authority Source: JSON) -->
+    <aside
+      class="fixed left-0 top-0 h-screen w-[280px] bg-surface-container-lowest dark:bg-inverse-surface border-r border-outline-variant dark:border-outline shadow-sm flex flex-col h-full z-50"
+    >
+      <div class="p-lg flex items-center gap-3">
+        <div
+          class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container"
+        >
+          <span
+            class="material-symbols-outlined"
+            style="font-variation-settings: &quot;FILL&quot; 1"
+            >storefront</span
+          >
+        </div>
+        <div>
+          <h1
+            class="font-headline-md text-headline-md text-primary dark:text-inverse-primary font-bold"
+          >
+            Store Admin
+          </h1>
+          <p class="font-label-md text-label-md text-on-surface-variant">
+            Premium Tier
+          </p>
+        </div>
+      </div>
+      <nav class="flex-1 mt-md">
+        <!-- Active State Logic: Orders is active -->
+        <a
+          class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors duration-200 ease-in-out font-body-md text-body-md"
+          href="#"
+        >
+          <span class="material-symbols-outlined">dashboard</span>
+          Overview
+        </a>
+        <a
+          class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors duration-200 ease-in-out font-body-md text-body-md"
+          href="#"
+        >
+          <span class="material-symbols-outlined">inventory_2</span>
+          Products
+        </a>
+        <a
+          class="flex items-center gap-3 px-4 py-3 text-primary dark:text-inverse-primary border-l-4 border-primary dark:border-inverse-primary bg-primary-container/10 transition-colors duration-200 ease-in-out font-body-md text-body-md"
+          href="#"
+        >
+          <span
+            class="material-symbols-outlined"
+            style="font-variation-settings: &quot;FILL&quot; 1"
+            >shopping_cart</span
+          >
+          Orders
+        </a>
+        <a
+          class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors duration-200 ease-in-out font-body-md text-body-md"
+          href="#"
+        >
+          <span class="material-symbols-outlined">settings</span>
+          Settings
+        </a>
+      </nav>
+      <div class="p-lg border-t border-outline-variant">
+        <button
+          class="w-full py-3 px-4 bg-primary text-on-primary rounded-xl font-label-md text-label-md hover:bg-primary/90 transition-all mb-lg"
+        >
+          Upgrade Plan
+        </button>
+        <div class="flex flex-col gap-1">
+          <a
+            class="flex items-center gap-3 px-4 py-2 text-on-surface-variant font-body-md text-body-md hover:text-primary transition-colors"
+            href="#"
+          >
+            <span class="material-symbols-outlined">help</span> Support
+          </a>
+          <a
+            class="flex items-center gap-3 px-4 py-2 text-on-surface-variant font-body-md text-body-md hover:text-error transition-colors"
+            href="#"
+          >
+            <span class="material-symbols-outlined">logout</span> Logout
+          </a>
+        </div>
+      </div>
+    </aside>
+    <!-- TopAppBar (Authority Source: JSON) -->
+    <header
+      class="fixed top-0 right-0 left-[280px] h-16 bg-surface dark:bg-surface-dim border-b border-outline-variant dark:border-outline flex justify-between items-center px-lg w-full z-40"
+    >
+      <div class="flex items-center gap-lg flex-1">
+        <h2
+          class="font-headline-md text-headline-md font-bold text-on-surface dark:text-inverse-on-surface whitespace-nowrap"
+        >
+          Quản lý đơn hàng
+        </h2>
+        <div class="relative w-full max-w-md ml-lg">
+          <span
+            class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline"
+            >search</span
+          >
+          <input
+            class="w-full bg-surface-container-low border border-outline-variant rounded-lg pl-10 pr-4 py-2 font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+            placeholder="Tìm kiếm đơn hàng, khách hàng..."
+            type="text"
+          />
+        </div>
+      </div>
+      <div class="flex items-center gap-md">
+        <button
+          class="flex items-center gap-2 bg-primary text-on-primary px-4 py-2 rounded-lg font-label-md text-label-md hover:opacity-90 transition-all"
+        >
+          <span class="material-symbols-outlined text-[18px]">add</span>
+          Add Product
+        </button>
+        <div
+          class="flex items-center gap-2 px-2 border-l border-outline-variant ml-2"
+        >
+          <button
+            class="p-2 text-on-surface-variant hover:text-primary transition-all relative"
+          >
+            <span class="material-symbols-outlined">notifications</span>
+            <span
+              class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border-2 border-surface"
+            ></span>
+          </button>
+          <div
+            class="flex items-center gap-2 ml-2 cursor-pointer hover:bg-surface-container-high p-1 pr-3 rounded-full transition-all"
+          >
+            <img
+              class="w-8 h-8 rounded-full object-cover"
+              data-alt="A professional headshot of a young female e-commerce manager with a confident smile, wearing a modern business casual outfit. The background is a brightly lit, clean office environment with soft focus, maintaining a corporate and reliable aesthetic. Lighting is warm and diffused, creating a premium feel consistent with a high-end admin dashboard."
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9SxBx58kgdRVJX_k6QA9jPd--AoxDLw06shho3kwPiQPz-Dd5_QDH13s3hWc5Z2kA6YOAhAIPMybNVYAoDqs04is-BqKlZhdE6uhIR-att2L221zHklREZqEDBc5iW1uMiO3H-nHRm9tThepswKe4nChZd19EyD3687Ka0BJ5K95tzTlkNkuvBcKu7dKYcXwM56yrPNjT-99Y0HBahSN9I16rk0wSywb3EAAD2lsVfTcwxJpVarPD8EcW15kyJpWHtNN8rtBQaDQ"
+            />
+            <span class="font-label-md text-label-md">Merchant User</span>
+          </div>
+        </div>
+      </div>
+    </header>
+    <!-- Main Content -->
+    <main class="pl-[280px] pt-16 min-h-screen">
+      <div class="p-lg max-w-[1600px] mx-auto">
+        <!-- Summary Bento Grid -->
+        <div
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-lg mb-lg"
+        >
+          <!-- Daily Revenue -->
+          <div
+            class="bg-surface-container-lowest p-lg rounded-xl shadow-sm border border-outline-variant flex flex-col gap-2 relative overflow-hidden"
+          >
+            <div class="flex justify-between items-start">
+              <span
+                class="text-on-surface-variant font-label-md text-label-md uppercase tracking-wider"
+                >Doanh thu ngày</span
+              >
+              <div class="p-2 bg-primary-container/10 text-primary rounded-lg">
+                <span
+                  class="material-symbols-outlined"
+                  style="font-variation-settings: &quot;FILL&quot; 1"
+                  >payments</span
+                >
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2 mt-2">
+              <span class="font-headline-lg text-headline-lg">₫42,850,000</span>
+            </div>
+            <div
+              class="flex items-center gap-1 text-secondary text-label-md mt-1"
+            >
+              <span class="material-symbols-outlined text-sm">trending_up</span>
+              <span>+12.5% so với hôm qua</span>
+            </div>
+            <div class="absolute bottom-0 right-0 opacity-10">
+              <span
+                class="material-symbols-outlined text-7xl transform translate-x-4 translate-y-4"
+                >query_stats</span
+              >
+            </div>
+          </div>
+          <!-- Pending Shipments -->
+          <div
+            class="bg-surface-container-lowest p-lg rounded-xl shadow-sm border border-outline-variant flex flex-col gap-2 relative overflow-hidden"
+          >
+            <div class="flex justify-between items-start">
+              <span
+                class="text-on-surface-variant font-label-md text-label-md uppercase tracking-wider"
+                >Chờ vận chuyển</span
+              >
+              <div class="p-2 bg-tertiary-fixed/30 text-tertiary rounded-lg">
+                <span
+                  class="material-symbols-outlined"
+                  style="font-variation-settings: &quot;FILL&quot; 1"
+                  >local_shipping</span
+                >
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2 mt-2">
+              <span class="font-headline-lg text-headline-lg">24</span>
+              <span class="text-on-surface-variant font-body-md">Đơn hàng</span>
+            </div>
+            <div class="flex items-center gap-1 text-error text-label-md mt-1">
+              <span class="material-symbols-outlined text-sm"
+                >priority_high</span
+              >
+              <span>4 đơn cần xử lý gấp</span>
+            </div>
+            <div class="absolute bottom-0 right-0 opacity-10">
+              <span
+                class="material-symbols-outlined text-7xl transform translate-x-4 translate-y-4"
+                >pending_actions</span
+              >
+            </div>
+          </div>
+          <!-- Active Customers -->
+          <div
+            class="bg-surface-container-lowest p-lg rounded-xl shadow-sm border border-outline-variant flex flex-col gap-2"
+          >
+            <div class="flex justify-between items-start">
+              <span
+                class="text-on-surface-variant font-label-md text-label-md uppercase tracking-wider"
+                >Khách hàng mới</span
+              >
+              <div
+                class="p-2 bg-secondary-container/30 text-secondary rounded-lg"
+              >
+                <span
+                  class="material-symbols-outlined"
+                  style="font-variation-settings: &quot;FILL&quot; 1"
+                  >group_add</span
+                >
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2 mt-2">
+              <span class="font-headline-lg text-headline-lg">158</span>
+            </div>
+            <div
+              class="flex items-center gap-1 text-secondary text-label-md mt-1"
+            >
+              <span class="material-symbols-outlined text-sm">trending_up</span>
+              <span>+8% tuần này</span>
+            </div>
+          </div>
+          <!-- Conversion Rate -->
+          <div
+            class="bg-surface-container-lowest p-lg rounded-xl shadow-sm border border-outline-variant flex flex-col gap-2"
+          >
+            <div class="flex justify-between items-start">
+              <span
+                class="text-on-surface-variant font-label-md text-label-md uppercase tracking-wider"
+                >Tỷ lệ chuyển đổi</span
+              >
+              <div class="p-2 bg-primary-fixed/30 text-primary rounded-lg">
+                <span
+                  class="material-symbols-outlined"
+                  style="font-variation-settings: &quot;FILL&quot; 1"
+                  >ads_click</span
+                >
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2 mt-2">
+              <span class="font-headline-lg text-headline-lg">3.82%</span>
+            </div>
+            <div
+              class="flex items-center gap-1 text-on-surface-variant text-label-md mt-1"
+            >
+              <span class="material-symbols-outlined text-sm">remove</span>
+              <span>Ổn định</span>
+            </div>
+          </div>
+        </div>
+        <!-- Filters & Table Section -->
+        <div
+          class="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant overflow-hidden"
+        >
+          <!-- Filters Bar -->
+          <div
+            class="p-md border-b border-outline-variant flex flex-wrap items-center justify-between gap-md"
+          >
+            <div class="flex items-center gap-2">
+              <button
+                class="px-4 py-2 rounded-lg font-label-md text-label-md bg-primary text-on-primary transition-all"
+              >
+                All
+              </button>
+              <button
+                class="px-4 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high transition-all"
+              >
+                Pending
+              </button>
+              <button
+                class="px-4 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high transition-all"
+              >
+                Processing
+              </button>
+              <button
+                class="px-4 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high transition-all"
+              >
+                Completed
+              </button>
+              <button
+                class="px-4 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high transition-all"
+              >
+                Cancelled
+              </button>
+            </div>
+            <div class="flex items-center gap-3">
+              <button
+                class="flex items-center gap-2 px-4 py-2 border border-outline-variant rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high transition-all"
+              >
+                <span class="material-symbols-outlined text-[18px]"
+                  >calendar_month</span
+                >
+                Last 30 Days
+              </button>
+              <button
+                class="flex items-center gap-2 px-4 py-2 border border-outline-variant rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high transition-all"
+              >
+                <span class="material-symbols-outlined text-[18px]"
+                  >filter_list</span
+                >
+                More Filters
+              </button>
+              <button
+                class="p-2 border border-outline-variant rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all"
+              >
+                <span class="material-symbols-outlined">download</span>
+              </button>
+            </div>
+          </div>
+          <!-- Data Table -->
+          <div class="overflow-x-auto custom-scrollbar">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr
+                  class="bg-surface-container-low border-b border-outline-variant"
+                >
+                  <th
+                    class="px-lg py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider"
+                  >
+                    <div class="flex items-center gap-2">
+                      <input
+                        class="rounded border-outline-variant text-primary focus:ring-primary"
+                        type="checkbox"
+                      />
+                      Order ID
+                    </div>
+                  </th>
+                  <th
+                    class="px-lg py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider"
+                  >
+                    Customer
+                  </th>
+                  <th
+                    class="px-lg py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider"
+                  >
+                    Date
+                  </th>
+                  <th
+                    class="px-lg py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider"
+                  >
+                    Total Amount
+                  </th>
+                  <th
+                    class="px-lg py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider"
+                  >
+                    Status
+                  </th>
+                  <th
+                    class="px-lg py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-right"
+                  >
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <!-- Order Row 1 -->
+                <tr class="hover:bg-surface-container-low/50 transition-colors">
+                  <td class="px-lg py-4">
+                    <div class="flex items-center gap-2">
+                      <input
+                        class="rounded border-outline-variant text-primary focus:ring-primary"
+                        type="checkbox"
+                      />
+                      <span
+                        class="font-data-mono text-data-mono text-primary font-bold"
+                        >#ORD-8291</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-lg py-4">
+                    <div class="flex flex-col">
+                      <span class="font-body-md text-body-md font-semibold"
+                        >Nguyễn Văn An</span
+                      >
+                      <span
+                        class="font-label-md text-label-md text-on-surface-variant"
+                        >an.nguyen@example.com</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-lg py-4 font-body-md text-body-md">
+                    Oct 24, 2023 • 14:32
+                  </td>
+                  <td
+                    class="px-lg py-4 font-data-mono text-data-mono font-bold"
+                  >
+                    ₫1,250,000
+                  </td>
+                  <td class="px-lg py-4">
+                    <span
+                      class="px-3 py-1 rounded-full bg-secondary-container/20 text-on-secondary-container font-label-md text-[11px] uppercase tracking-wide flex items-center gap-1 w-fit"
+                    >
+                      <span
+                        class="w-1.5 h-1.5 rounded-full bg-secondary"
+                      ></span>
+                      Processing
+                    </span>
+                  </td>
+                  <td class="px-lg py-4 text-right">
+                    <div class="flex items-center justify-end gap-2">
+                      <button
+                        class="p-2 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-all"
+                      >
+                        <span class="material-symbols-outlined"
+                          >visibility</span
+                        >
+                      </button>
+                      <button
+                        class="p-2 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-all"
+                      >
+                        <span class="material-symbols-outlined">print</span>
+                      </button>
+                      <button
+                        class="p-2 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-all"
+                      >
+                        <span class="material-symbols-outlined">more_vert</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <!-- Order Row 2 -->
+                <tr class="hover:bg-surface-container-low/50 transition-colors">
+                  <td class="px-lg py-4">
+                    <div class="flex items-center gap-2">
+                      <input
+                        class="rounded border-outline-variant text-primary focus:ring-primary"
+                        type="checkbox"
+                      />
+                      <span
+                        class="font-data-mono text-data-mono text-primary font-bold"
+                        >#ORD-8290</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-lg py-4">
+                    <div class="flex flex-col">
+                      <span class="font-body-md text-body-md font-semibold"
+                        >Lê Thị Mai</span
+                      >
+                      <span
+                        class="font-label-md text-label-md text-on-surface-variant"
+                        >mai.le@cloudmail.com</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-lg py-4 font-body-md text-body-md">
+                    Oct 24, 2023 • 12:15
+                  </td>
+                  <td
+                    class="px-lg py-4 font-data-mono text-data-mono font-bold"
+                  >
+                    ₫450,000
+                  </td>
+                  <td class="px-lg py-4">
+                    <span
+                      class="px-3 py-1 rounded-full bg-tertiary-fixed/30 text-tertiary font-label-md text-[11px] uppercase tracking-wide flex items-center gap-1 w-fit"
+                    >
+                      <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                      Pending
+                    </span>
+                  </td>
+                  <td class="px-lg py-4 text-right">
+                    <div class="flex items-center justify-end gap-2">
+                      <button
+                        class="p-2 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-all"
+                      >
+                        <span class="material-symbols-outlined"
+                          >visibility</span
+                        >
+                      </button>
+                      <button
+                        class="p-2 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-all"
+                      >
+                        <span class="material-symbols-outlined">print</span>
+                      </button>
+                      <button
+                        class="p-2 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-all"
+                      >
+                        <span class="material-symbols-outlined">more_vert</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <!-- Order Row 3 -->
+                <tr class="hover:bg-surface-container-low/50 transition-colors">
+                  <td class="px-lg py-4">
+                    <div class="flex items-center gap-2">
+                      <input
+                        class="rounded border-outline-variant text-primary focus:ring-primary"
+                        type="checkbox"
+                      />
+                      <span
+                        class="font-data-mono text-data-mono text-primary font-bold"
+                        >#ORD-8289</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-lg py-4">
+                    <div class="flex flex-col">
+                      <span class="font-body-md text-body-md font-semibold"
+                        >Trần Minh Hoàng</span
+                      >
+                      <span
+                        class="font-label-md text-label-md text-on-surface-variant"
+                        >hoangtm@company.vn</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-lg py-4 font-body-md text-body-md">
+                    Oct 23, 2023 • 18:45
+                  </td>
+                  <td
+                    class="px-lg py-4 font-data-mono text-data-mono font-bold"
+                  >
+                    ₫2,100,000
+                  </td>
+                  <td class="px-lg py-4">
+                    <span
+                      class="px-3 py-1 rounded-full bg-surface-container-highest text-on-surface font-label-md text-[11px] uppercase tracking-wide flex items-center gap-1 w-fit"
+                    >
+                      <span
+                        class="w-1.5 h-1.5 rounded-full bg-on-surface"
+                      ></span>
+                      Completed
+                    </span>
+                  </td>
+                  <td class="px-lg py-4 text-right">
+                    <div class="flex items-center justify-end gap-2">
+                      <button
+                        class="p-2 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-all"
+                      >
+                        <span class="material-symbols-outlined"
+                          >visibility</span
+                        >
+                      </button>
+                      <button
+                        class="p-2 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-all"
+                      >
+                        <span class="material-symbols-outlined">print</span>
+                      </button>
+                      <button
+                        class="p-2 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-all"
+                      >
+                        <span class="material-symbols-outlined">more_vert</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <!-- Order Row 4 -->
+                <tr class="hover:bg-surface-container-low/50 transition-colors">
+                  <td class="px-lg py-4">
+                    <div class="flex items-center gap-2">
+                      <input
+                        class="rounded border-outline-variant text-primary focus:ring-primary"
+                        type="checkbox"
+                      />
+                      <span
+                        class="font-data-mono text-data-mono text-primary font-bold"
+                        >#ORD-8288</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-lg py-4">
+                    <div class="flex flex-col">
+                      <span class="font-body-md text-body-md font-semibold"
+                        >Phạm Hùng Dũng</span
+                      >
+                      <span
+                        class="font-label-md text-label-md text-on-surface-variant"
+                        >dung.pham@gmail.com</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-lg py-4 font-body-md text-body-md">
+                    Oct 23, 2023 • 16:20
+                  </td>
+                  <td
+                    class="px-lg py-4 font-data-mono text-data-mono font-bold"
+                  >
+                    ₫890,000
+                  </td>
+                  <td class="px-lg py-4">
+                    <span
+                      class="px-3 py-1 rounded-full bg-error-container/30 text-error font-label-md text-[11px] uppercase tracking-wide flex items-center gap-1 w-fit"
+                    >
+                      <span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                      Cancelled
+                    </span>
+                  </td>
+                  <td class="px-lg py-4 text-right">
+                    <div class="flex items-center justify-end gap-2">
+                      <button
+                        class="p-2 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-all"
+                      >
+                        <span class="material-symbols-outlined"
+                          >visibility</span
+                        >
+                      </button>
+                      <button
+                        class="p-2 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-all"
+                      >
+                        <span class="material-symbols-outlined">print</span>
+                      </button>
+                      <button
+                        class="p-2 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-all"
+                      >
+                        <span class="material-symbols-outlined">more_vert</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <!-- Order Row 5 -->
+                <tr class="hover:bg-surface-container-low/50 transition-colors">
+                  <td class="px-lg py-4">
+                    <div class="flex items-center gap-2">
+                      <input
+                        class="rounded border-outline-variant text-primary focus:ring-primary"
+                        type="checkbox"
+                      />
+                      <span
+                        class="font-data-mono text-data-mono text-primary font-bold"
+                        >#ORD-8287</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-lg py-4">
+                    <div class="flex flex-col">
+                      <span class="font-body-md text-body-md font-semibold"
+                        >Đỗ Thu Hà</span
+                      >
+                      <span
+                        class="font-label-md text-label-md text-on-surface-variant"
+                        >hadt.design@outlook.com</span
+                      >
+                    </div>
+                  </td>
+                  <td class="px-lg py-4 font-body-md text-body-md">
+                    Oct 23, 2023 • 11:05
+                  </td>
+                  <td
+                    class="px-lg py-4 font-data-mono text-data-mono font-bold"
+                  >
+                    ₫3,400,000
+                  </td>
+                  <td class="px-lg py-4">
+                    <span
+                      class="px-3 py-1 rounded-full bg-secondary-container/20 text-on-secondary-container font-label-md text-[11px] uppercase tracking-wide flex items-center gap-1 w-fit"
+                    >
+                      <span
+                        class="w-1.5 h-1.5 rounded-full bg-secondary"
+                      ></span>
+                      Processing
+                    </span>
+                  </td>
+                  <td class="px-lg py-4 text-right">
+                    <div class="flex items-center justify-end gap-2">
+                      <button
+                        class="p-2 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-all"
+                      >
+                        <span class="material-symbols-outlined"
+                          >visibility</span
+                        >
+                      </button>
+                      <button
+                        class="p-2 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-all"
+                      >
+                        <span class="material-symbols-outlined">print</span>
+                      </button>
+                      <button
+                        class="p-2 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-all"
+                      >
+                        <span class="material-symbols-outlined">more_vert</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Pagination Footer -->
+          <div
+            class="p-md border-t border-outline-variant flex items-center justify-between"
+          >
+            <span class="font-body-md text-body-md text-on-surface-variant"
+              >Hiển thị 1 - 10 trên 256 đơn hàng</span
+            >
+            <div class="flex items-center gap-2">
+              <button
+                class="p-2 border border-outline-variant rounded-lg text-on-surface-variant hover:bg-surface-container-high disabled:opacity-50"
+                disabled=""
+              >
+                <span class="material-symbols-outlined">chevron_left</span>
+              </button>
+              <button
+                class="w-10 h-10 rounded-lg bg-primary text-on-primary font-label-md text-label-md"
+              >
+                1
+              </button>
+              <button
+                class="w-10 h-10 rounded-lg text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md"
+              >
+                2
+              </button>
+              <button
+                class="w-10 h-10 rounded-lg text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md"
+              >
+                3
+              </button>
+              <span class="px-2 text-on-surface-variant">...</span>
+              <button
+                class="w-10 h-10 rounded-lg text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md"
+              >
+                26
+              </button>
+              <button
+                class="p-2 border border-outline-variant rounded-lg text-on-surface-variant hover:bg-surface-container-high"
+              >
+                <span class="material-symbols-outlined">chevron_right</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- Insights Section -->
+        <div class="mt-lg grid grid-cols-1 lg:grid-cols-3 gap-lg">
+          <!-- Delivery Performance Card -->
+          <div
+            class="lg:col-span-2 glass-card rounded-xl p-lg flex flex-col gap-4"
+          >
+            <div class="flex justify-between items-center">
+              <h3 class="font-headline-md text-headline-md">
+                Hiệu suất giao hàng
+              </h3>
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-primary"></span>
+                <span
+                  class="font-label-md text-label-md text-on-surface-variant"
+                  >Đúng hạn</span
+                >
+                <span class="w-3 h-3 rounded-full bg-error ml-4"></span>
+                <span
+                  class="font-label-md text-label-md text-on-surface-variant"
+                  >Trễ hạn</span
+                >
+              </div>
+            </div>
+            <div class="h-48 flex items-end gap-4 px-4 pt-8">
+              <!-- Simple bar chart visual -->
+              <div class="flex-1 flex flex-col gap-1 items-center group">
+                <div class="w-full relative flex flex-col-reverse">
+                  <div
+                    class="w-full bg-primary/80 rounded-t-sm h-32 group-hover:bg-primary transition-all"
+                  ></div>
+                  <div
+                    class="w-full bg-error/80 h-4 group-hover:bg-error transition-all"
+                  ></div>
+                </div>
+                <span
+                  class="font-label-md text-label-md text-on-surface-variant"
+                  >Mon</span
+                >
+              </div>
+              <div class="flex-1 flex flex-col gap-1 items-center group">
+                <div class="w-full relative flex flex-col-reverse">
+                  <div
+                    class="w-full bg-primary/80 rounded-t-sm h-36 group-hover:bg-primary transition-all"
+                  ></div>
+                  <div
+                    class="w-full bg-error/80 h-2 group-hover:bg-error transition-all"
+                  ></div>
+                </div>
+                <span
+                  class="font-label-md text-label-md text-on-surface-variant"
+                  >Tue</span
+                >
+              </div>
+              <div class="flex-1 flex flex-col gap-1 items-center group">
+                <div class="w-full relative flex flex-col-reverse">
+                  <div
+                    class="w-full bg-primary/80 rounded-t-sm h-28 group-hover:bg-primary transition-all"
+                  ></div>
+                  <div
+                    class="w-full bg-error/80 h-6 group-hover:bg-error transition-all"
+                  ></div>
+                </div>
+                <span
+                  class="font-label-md text-label-md text-on-surface-variant"
+                  >Wed</span
+                >
+              </div>
+              <div class="flex-1 flex flex-col gap-1 items-center group">
+                <div class="w-full relative flex flex-col-reverse">
+                  <div
+                    class="w-full bg-primary/80 rounded-t-sm h-40 group-hover:bg-primary transition-all"
+                  ></div>
+                  <div
+                    class="w-full bg-error/80 h-1 group-hover:bg-error transition-all"
+                  ></div>
+                </div>
+                <span
+                  class="font-label-md text-label-md text-on-surface-variant"
+                  >Thu</span
+                >
+              </div>
+              <div class="flex-1 flex flex-col gap-1 items-center group">
+                <div class="w-full relative flex flex-col-reverse">
+                  <div
+                    class="w-full bg-primary/80 rounded-t-sm h-34 group-hover:bg-primary transition-all"
+                  ></div>
+                  <div
+                    class="w-full bg-error/80 h-3 group-hover:bg-error transition-all"
+                  ></div>
+                </div>
+                <span
+                  class="font-label-md text-label-md text-on-surface-variant"
+                  >Fri</span
+                >
+              </div>
+              <div class="flex-1 flex flex-col gap-1 items-center group">
+                <div class="w-full relative flex flex-col-reverse">
+                  <div
+                    class="w-full bg-primary/80 rounded-t-sm h-24 group-hover:bg-primary transition-all"
+                  ></div>
+                  <div
+                    class="w-full bg-error/80 h-8 group-hover:bg-error transition-all"
+                  ></div>
+                </div>
+                <span
+                  class="font-label-md text-label-md text-on-surface-variant"
+                  >Sat</span
+                >
+              </div>
+              <div class="flex-1 flex flex-col gap-1 items-center group">
+                <div class="w-full relative flex flex-col-reverse">
+                  <div
+                    class="w-full bg-primary/80 rounded-t-sm h-30 group-hover:bg-primary transition-all"
+                  ></div>
+                  <div
+                    class="w-full bg-error/80 h-2 group-hover:bg-error transition-all"
+                  ></div>
+                </div>
+                <span
+                  class="font-label-md text-label-md text-on-surface-variant"
+                  >Sun</span
+                >
+              </div>
+            </div>
+          </div>
+          <!-- Top Products Small List -->
+          <div class="glass-card rounded-xl p-lg flex flex-col gap-4">
+            <h3 class="font-headline-md text-headline-md">Sản phẩm bán chạy</h3>
+            <div class="flex flex-col gap-4">
+              <div class="flex items-center gap-3">
+                <img
+                  class="w-12 h-12 rounded-lg object-cover"
+                  data-alt="High-quality professional studio product photography of a premium minimalist wireless earbud case in matte black. Soft shadows on a clean white background, creating a high-end commercial tech aesthetic. The lighting is crisp and detailed, showing fine textures."
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuCcOm85QvZEOv-4-0eu3tGn7j375b1xnmSDjHJcBLde-hQPm6fcd36qB_dEMCT9u7cOljooWSpbfqu0CpTLjgjarvgwSS0blZa82imrzUSllAho5sbx_CryRg8Uk2sLm3Gwklb-GsHXudIchS7Vbz89dJv3Aq4HsE4AI1245W5K_n4azM_PggoKgqTyheynDXDpmSu-77hzfJjnV9sQARRHJl0R9_fl3TexM81amF9FrQ9PzjG_l89gm85BwHSQlWlCdcWYn86mwAA"
+                />
+                <div class="flex-1">
+                  <p class="font-body-md text-body-md font-semibold">
+                    ZenBuds Pro 2
+                  </p>
+                  <p
+                    class="font-label-md text-label-md text-on-surface-variant"
+                  >
+                    84 đơn hàng
+                  </p>
+                </div>
+                <span class="font-label-md text-label-md text-secondary"
+                  >+12%</span
+                >
+              </div>
+              <div class="flex items-center gap-3">
+                <img
+                  class="w-12 h-12 rounded-lg object-cover"
+                  data-alt="Minimalist desk accessory, a sleek metallic space grey laptop stand on a white marble desk. Soft natural morning light coming from a nearby window, casting gentle shadows. The image has a clean, professional workspace vibe, focusing on industrial design and premium materials."
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuBtVIha-f1RHyFbfb8ZEtM1H9ZDlCQhRRk1k9d_xRLbkAEXrvR1IdNTm23nEpMOtOT0n9YC3dgDe3EWr9dEqM4ZW0q9INp7KRvxbX5SfUhMINL6UwRUEPP8GuLIh5g2kwvW-Y3iq7jtJLGVw1-ASmsZh55lo0I0G13kY_WK9BqC6SeNOWyh7Y3TRH7hjaQLkZT5xsvnERnRJjvPvqaYkl71Bkz3kjb0Y0kbgHV2-6PcGaGZucWlgEhg2epdBGqTwXBUseHaFY5OD8g"
+                />
+                <div class="flex-1">
+                  <p class="font-body-md text-body-md font-semibold">
+                    AluStand Mac
+                  </p>
+                  <p
+                    class="font-label-md text-label-md text-on-surface-variant"
+                  >
+                    62 đơn hàng
+                  </p>
+                </div>
+                <span class="font-label-md text-label-md text-secondary"
+                  >+5%</span
+                >
+              </div>
+              <div class="flex items-center gap-3">
+                <img
+                  class="w-12 h-12 rounded-lg object-cover"
+                  data-alt="Top-down view of a high-quality leather desk mat in deep navy blue, featuring a subtle embossed logo at the corner. The texture of the grain is visible under professional studio lighting. The background is a clean white, emphasizing the product's premium craftsmanship and corporate professional feel."
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuC0l2KKv4csU7gmyADUfgR4w4Zg3Tz240Nb1wDrTua5Qri9na6a-ScVizGfAnC_wt8-UdAE_8COk0zXiUt6NBI8JLyBNjgKWoXD_nNR8nk7Ar-YqJijT--EzRxsfyEMaCLg7HX72WQ1hUmcmraQs5R1kGHaomJB0-Y6TegxvKFiEOIpEtvlAZtJPLGmCqD3ofkCg9SSQmXCdGr3Fm1NcAlQ8s-J3lnG3Aj6WdSnrpFNGckC4C0yGvLW7b8EJMJNEstE8pvZj-pKHFI"
+                />
+                <div class="flex-1">
+                  <p class="font-body-md text-body-md font-semibold">
+                    Pro Leather Mat
+                  </p>
+                  <p
+                    class="font-label-md text-label-md text-on-surface-variant"
+                  >
+                    51 đơn hàng
+                  </p>
+                </div>
+                <span class="font-label-md text-label-md text-error">-2%</span>
+              </div>
+            </div>
+            <button
+              class="mt-2 text-primary font-label-md text-label-md hover:underline self-start"
+            >
+              Xem báo cáo chi tiết
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script>
+      // Micro-interactions for table rows
+      document.querySelectorAll("tbody tr").forEach((row) => {
+        row.addEventListener("click", (e) => {
+          if (
+            e.target.tagName !== "INPUT" &&
+            e.target.tagName !== "BUTTON" &&
+            !e.target.closest("button")
+          ) {
+            // In a real app, this would navigate to order details
+            console.log(
+              "Navigate to details for:",
+              row.querySelector(".font-data-mono").textContent,
+            );
+          }
+        });
+      });
+
+      // Search bar focus effect
+      const searchInput = document.querySelector('input[type="text"]');
+      searchInput.addEventListener("focus", () => {
+        searchInput.parentElement.classList.add("ring-2", "ring-primary/20");
+      });
+      searchInput.addEventListener("blur", () => {
+        searchInput.parentElement.classList.remove("ring-2", "ring-primary/20");
+      });
+    </script>
+  </body>
+</html>

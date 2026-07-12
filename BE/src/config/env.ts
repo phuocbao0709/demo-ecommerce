@@ -1,8 +1,14 @@
-import dotenv from 'dotenv';
+﻿import dotenv from 'dotenv';
 
 dotenv.config();
 
 const rawEnv = process.env as Record<string, string | undefined>;
+
+const parseClientUrls = (value: string | undefined) =>
+  (value ?? 'http://localhost:5173')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
 
 export const env = {
   port: Number(rawEnv.PORT ?? 5000),
@@ -10,6 +16,10 @@ export const env = {
   jwtSecret: rawEnv.JWT_SECRET ?? '',
   jwtExpiresIn: rawEnv.JWT_EXPIRES_IN ?? '1d',
   clientUrl: rawEnv.CLIENT_URL ?? 'http://localhost:5173',
+  clientUrls: parseClientUrls(rawEnv.CLIENT_URLS ?? rawEnv.CLIENT_URL),
+  stripeSecretKey: rawEnv.STRIPE_SECRET_KEY ?? '',
+  stripePublicKey: rawEnv.STRIPE_PUBLIC_KEY ?? '',
+  stripeWebhookSecret: rawEnv.STRIPE_WEBHOOK_SECRET ?? '',
   smtpHost: rawEnv.SMTP_HOST ?? '',
   smtpPort: Number(rawEnv.SMTP_PORT ?? 587),
   smtpSecure: rawEnv.SMTP_SECURE === 'true',
@@ -23,10 +33,15 @@ export const env = {
   cloudinaryApiSecret: rawEnv.CLOUDINARY_API_SECRET
 };
 
-if (!env.mongoUri || !env.jwtSecret) {
-  throw new Error('Missing required environment variables (MONGO_URI, JWT_SECRET)');
-}
-
 if (!env.cloudinaryCloudName || !env.cloudinaryApiKey || !env.cloudinaryApiSecret) {
   console.warn('Warning: Cloudinary env vars not set. Avatar upload will not work.');
 }
+
+if (!env.mongoUri || !env.jwtSecret) {
+  console.warn('Warning: Missing required environment variables (MONGO_URI, JWT_SECRET). The API will not work until they are set.');
+}
+
+if (!env.stripeSecretKey || !env.stripePublicKey) {
+  console.warn('Warning: Missing Stripe env vars (STRIPE_SECRET_KEY, STRIPE_PUBLIC_KEY). Checkout will not work until they are set.');
+}
+

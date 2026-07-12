@@ -1,7 +1,6 @@
 import { ShieldCheck } from 'lucide-react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { cn } from '@/shared/lib/utils';
-import { ThemeToggle } from '@/shared/components/ui/theme-toggle';
 
 const navItems = [
   { to: '/login', label: 'Login' },
@@ -14,9 +13,6 @@ export const AuthLayout = () => {
 
   return (
     <main className="relative mx-auto flex min-h-screen w-full max-w-6xl items-center justify-center p-4 md:p-8">
-      <div className="absolute right-4 top-4">
-        <ThemeToggle />
-      </div>
       <section className="grid w-full gap-6 md:grid-cols-2">
         <div className="hidden rounded-2xl border bg-card p-8 md:flex md:flex-col md:justify-between">
           <div>
