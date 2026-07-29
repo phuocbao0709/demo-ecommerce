@@ -33,3 +33,20 @@ export const getOrderById = async (req: Request, res: Response) => {
 
   return res.json(mapOrder(order));
 };
+export const cancelOrder = async (req: Request, res: Response) => {
+  const userId = getUserId(req);
+  if (!userId) return res.status(401).json({ message: 'Unauthorized' });
+
+  const order = await OrderModel.findOne({ _id: req.params.id, user: userId });
+  if (!order) return res.status(404).json({ message: 'Order not found' });
+
+  if (order.status === 'cancelled') {
+    return res.status(400).json({ message: 'Order has already been cancelled' });
+  }
+
+  order.status = 'cancelled';
+  await order.save();
+
+  return res.json(mapOrder(order.toObject()));
+};
+

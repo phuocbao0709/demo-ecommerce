@@ -1,4 +1,4 @@
-import mongoose, { Schema } from 'mongoose';
+﻿import mongoose, { Schema } from 'mongoose';
 
 export interface ProductDocument extends mongoose.Document {
   name: string;
@@ -16,6 +16,10 @@ export interface ProductDocument extends mongoose.Document {
   reviewCount: number;
   isFeatured: boolean;
   isNewProduct: boolean;
+  isFlashSale: boolean;
+  flashSalePrice?: number;
+  flashSaleStartsAt?: Date;
+  flashSaleEndsAt?: Date;
   tags: string[];
   active: boolean;
 }
@@ -37,6 +41,10 @@ const productSchema = new Schema<ProductDocument>(
     reviewCount: { type: Number, default: 0, min: 0 },
     isFeatured: { type: Boolean, default: false },
     isNewProduct: { type: Boolean, default: false },
+    isFlashSale: { type: Boolean, default: false },
+    flashSalePrice: { type: Number, min: 0 },
+    flashSaleStartsAt: { type: Date },
+    flashSaleEndsAt: { type: Date },
     tags: [{ type: String, trim: true }],
     active: { type: Boolean, default: true }
   },
@@ -44,5 +52,9 @@ const productSchema = new Schema<ProductDocument>(
 );
 
 productSchema.index({ name: 'text', description: 'text', category: 'text', brand: 'text', tags: 'text' });
+productSchema.index({ active: 1, isFlashSale: 1, flashSaleEndsAt: 1 });
 
 export const ProductModel = mongoose.model<ProductDocument>('Product', productSchema);
+
+
+

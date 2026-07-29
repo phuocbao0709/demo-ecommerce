@@ -13,7 +13,12 @@ export const MePage = () => {
     const run = async () => {
       try {
         const response = await authApi.getMe();
-        setUser(response.data as CurrentUser);
+        const currentUser = response.data as CurrentUser;
+        if (currentUser.role === "admin") {
+          navigate("/admin", { replace: true });
+          return;
+        }
+        setUser(currentUser);
         setMessage('');
       } catch {
         tokenStore.clear();

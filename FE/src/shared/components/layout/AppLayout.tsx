@@ -1,6 +1,6 @@
 ﻿import { useEffect, useMemo, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Bell, Box, Grid3X3, HelpCircle, LogOut, Menu, Package, Search, Settings, ShoppingCart, Store, Upload, User } from 'lucide-react';
+import { Bell, Box, Grid3X3, HelpCircle, LogOut, Menu, Package, Search, Settings, ShoppingCart, Store, Upload, User, Zap } from 'lucide-react';
 import { authApi } from '@/modules/auth/api/auth.api';
 import { tokenStore } from '@/modules/auth/store/token.store';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/components/ui/avatar';
@@ -15,16 +15,18 @@ type NavItem = {
 };
 
 const adminNavItems: NavItem[] = [
-  { to: '/admin', label: 'Overview', icon: Grid3X3 },
-  { to: '/admin?section=products', label: 'Products', icon: Box },
-  { to: '/admin?section=orders', label: 'Orders', icon: ShoppingCart },
-  { to: '/admin?section=banners', label: 'Banners', icon: Package },
-  { to: '/admin?section=users', label: 'Settings', icon: Settings }
+  { to: '/admin', label: 'Tổng quan', icon: Grid3X3 },
+  { to: '/admin?section=products', label: 'Sản phẩm', icon: Box },
+  { to: '/admin?section=flashsale', label: 'Flashsale', icon: Zap },
+  { to: '/admin?section=categories', label: 'Danh mục', icon: Package },
+  { to: '/admin?section=orders', label: 'Đơn hàng', icon: ShoppingCart },
+  { to: '/admin?section=banners', label: 'Banner', icon: Package },
+  { to: '/admin?section=users', label: 'Cài đặt', icon: Settings }
 ];
 
 const userNavItems: NavItem[] = [
-  { to: '/orders', label: 'Thong tin don hang', icon: ShoppingCart },
-  { to: '/profile', label: 'Thong tin user', icon: User }
+  { to: '/orders', label: 'Thông tin đơn hàng', icon: ShoppingCart },
+  { to: '/profile', label: 'Thông tin user', icon: User }
 ];
 
 export const AppLayout = () => {
@@ -102,18 +104,18 @@ export const AppLayout = () => {
         </nav>
 
         <div className="border-t border-[#c9cbe3] p-6">
-          {isAdminArea && !isAdmin ? <p className="mb-4 text-sm font-semibold text-red-600">Ban khong co quyen truy cap khu vuc admin.</p> : null}
+          {isAdminArea && !isAdmin ? <p className="mb-4 text-sm font-semibold text-red-600">Bạn không có quyền truy cập khu vực admin.</p> : null}
           <Button className="mb-8 h-12 w-full gap-2 rounded-xl bg-[#3c2bdc] font-bold text-white shadow-xl shadow-indigo-100 hover:bg-[#2f20c4]">
             <Upload className="size-4" />
-            Upgrade Plan
+            Nâng cấp gói
           </Button>
           <button type="button" className="mb-6 flex items-center gap-4 text-sm font-semibold text-slate-700">
             <HelpCircle className="size-5" />
-            Support
+            Hỗ trợ
           </button>
           <button type="button" onClick={handleLogout} className="flex items-center gap-4 text-sm font-semibold text-red-600">
             <LogOut className="size-5" />
-            Logout
+            Đăng xuất
           </button>
         </div>
       </aside>
@@ -128,7 +130,7 @@ export const AppLayout = () => {
               <Search className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-500" />
               <input
                 className="h-12 w-full rounded-lg border border-[#bfc2df] bg-[#f0f2fb] pl-12 pr-4 text-sm outline-none transition focus:border-[#3c2bdc] focus:ring-4 focus:ring-indigo-100"
-                placeholder={isAdminArea ? 'Search orders, customers, analytics...' : 'Tim kiem...'}
+                placeholder={isAdminArea ? 'Tìm kiếm đơn hàng, khách hàng, số liệu...' : 'Tìm kiếm...'}
               />
             </div>
           </div>
@@ -140,8 +142,8 @@ export const AppLayout = () => {
             </button>
             <div className="hidden h-10 w-px bg-[#c9cbe3] md:block" />
             <div className="hidden text-right md:block">
-              <p className="font-bold text-slate-950">{isAdminArea ? 'Admin User' : user?.email}</p>
-              <p className="text-xs uppercase tracking-widest text-slate-500">{isAdminArea ? 'Manager' : user?.role}</p>
+              <p className="font-bold text-slate-950">{isAdminArea ? 'Quản trị viên' : user?.email}</p>
+              <p className="text-xs uppercase tracking-widest text-slate-500">{isAdminArea ? 'Quản lý' : user?.role}</p>
             </div>
             <Avatar className="size-11 border-2 border-[#3c2bdc]">
               <AvatarImage src={user?.avatarUrl} alt={user?.email} />
@@ -157,3 +159,6 @@ export const AppLayout = () => {
     </div>
   );
 };
+
+
+

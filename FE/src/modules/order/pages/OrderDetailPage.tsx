@@ -1,6 +1,8 @@
 ﻿import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { Star } from 'lucide-react';
 import { orderApi } from '../api/order.api';
+import { reviewApi } from '@/modules/review/api/review.api';
 
 type OrderItem = {
   product: string;
@@ -32,6 +34,8 @@ export const OrderDetailPage = () => {
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [cancelling, setCancelling] = useState(false);
+  const [reviewForms, setReviewForms] = useState<Record<string, { rating: number; content: string; saving?: boolean; saved?: boolean }>>({});
 
   useEffect(() => {
     const run = async () => {
@@ -54,6 +58,39 @@ export const OrderDetailPage = () => {
     void run();
   }, [id]);
 
+
+  const handleCancelOrder = async () => {
+    if (!order || order.status === 'cancelled' || cancelling) return;
+    const confirmed = window.confirm('Bạn chắc chắn muốn hủy đơn hàng này?');
+    if (!confirmed) return;
+
+    setCancelling(true);
+    try {
+      const response = await orderApi.cancel(order.id);
+      setOrder(response.data as Order);
+    } finally {
+      setCancelling(false);
+    }
+  };
+
+  const updateReviewForm = (productId: string, values: Partial<{ rating: number; content: string; saving: boolean; saved: boolean }>) => {
+    setReviewForms((current) => ({
+      ...current,
+      [productId]: { ...(current[productId] ?? { rating: 5, content: '' }), ...values }
+    }));
+  };
+
+  const submitReview = async (item: OrderItem) => {
+    if (!order) return;
+    const form = reviewForms[item.product] ?? { rating: 5, content: '' };
+    updateReviewForm(item.product, { saving: true });
+    try {
+      await reviewApi.create({ productId: item.product, orderId: order.id, rating: form.rating, content: form.content });
+      updateReviewForm(item.product, { saving: false, saved: true, content: '' });
+    } finally {
+      updateReviewForm(item.product, { saving: false });
+    }
+  };
   if (loading) {
     return <main className="mx-auto max-w-6xl px-4 py-10">Loading...</main>;
   }
@@ -80,23 +117,54 @@ export const OrderDetailPage = () => {
             <h1 className="mt-2 text-4xl font-bold tracking-tight text-primary">#{order.orderCode}</h1>
             <p className="mt-2 text-sm text-slate-500">Stripe session: {order.stripeSessionId}</p>
           </div>
-          <Link to="/orders" className="text-sm font-semibold text-secondary hover:underline">
-            Quay lại đơn hàng
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            {order.status !== 'cancelled' ? (
+              <button type="button" onClick={handleCancelOrder} disabled={cancelling} className="rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60">
+                {cancelling ? 'Đang hủy...' : 'Hủy đơn hàng'}
+              </button>
+            ) : null}
+            <Link to="/orders" className="text-sm font-semibold text-secondary hover:underline">
+              Quay lại đơn hàng
+            </Link>
+          </div>
         </div>
 
         <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
           <section className="space-y-4">
-            {order.items.map((item) => (
-              <Link key={item.product} to={`/products/${item.slug}`} className="flex gap-4 rounded-3xl border bg-white p-4 shadow-sm transition hover:shadow-md">
-                <img src={item.image} alt={item.name} className="h-24 w-24 rounded-2xl object-cover" />
-                <div className="min-w-0 flex-1">
-                  <h2 className="text-lg font-semibold text-primary">{item.name}</h2>
-                  <p className="mt-1 text-sm text-slate-500">{item.quantity} x {formatPrice(item.price)}</p>
-                  <p className="mt-3 text-sm font-semibold text-primary">Thành tiền: {formatPrice(item.subtotal)}</p>
-                </div>
-              </Link>
-            ))}
+            {order.items.map((item) => {
+              const reviewForm = reviewForms[item.product] ?? { rating: 5, content: '' };
+              return (
+                <article key={item.product} className="rounded-3xl border bg-white p-4 shadow-sm transition hover:shadow-md">
+                  <Link to={`/products/${item.slug}`} className="flex gap-4">
+                    <img src={item.image} alt={item.name} className="h-24 w-24 rounded-2xl object-cover" />
+                    <div className="min-w-0 flex-1">
+                      <h2 className="text-lg font-semibold text-primary">{item.name}</h2>
+                      <p className="mt-1 text-sm text-slate-500">{item.quantity} x {formatPrice(item.price)}</p>
+                      <p className="mt-3 text-sm font-semibold text-primary">Thành tiền: {formatPrice(item.subtotal)}</p>
+                    </div>
+                  </Link>
+                  {order.status === 'paid' ? (
+                    <div className="mt-4 border-t pt-4">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-semibold text-slate-700">Đánh giá</span>
+                        {Array.from({ length: 5 }).map((_, index) => (
+                          <button key={index} type="button" onClick={() => updateReviewForm(item.product, { rating: index + 1, saved: false })} className="text-amber-400" aria-label={`${index + 1} sao`}>
+                            <Star className={`size-5 ${index < reviewForm.rating ? 'fill-current' : 'fill-none text-slate-300'}`} />
+                          </button>
+                        ))}
+                      </div>
+                      <textarea value={reviewForm.content} onChange={(event) => updateReviewForm(item.product, { content: event.target.value, saved: false })} placeholder="Viết cảm nhận của bạn về sản phẩm..." className="mt-3 min-h-24 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-primary" />
+                      <div className="mt-3 flex items-center justify-between gap-3">
+                        <p className="text-sm text-emerald-600">{reviewForm.saved ? 'Đã gửi đánh giá. Cảm ơn bạn!' : ''}</p>
+                        <button type="button" onClick={() => submitReview(item)} disabled={reviewForm.saving || reviewForm.content.trim().length < 5} className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+                          {reviewForm.saving ? 'Đang gửi...' : 'Gửi đánh giá'}
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+                </article>
+              );
+            })}
           </section>
 
           <aside className="h-fit rounded-3xl border bg-white p-6 shadow-sm">
@@ -129,3 +197,6 @@ export const OrderDetailPage = () => {
     </main>
   );
 };
+
+
+

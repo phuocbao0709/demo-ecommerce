@@ -13,6 +13,7 @@ import { homeRouter } from './routes/home.route';
 import { orderRouter } from './routes/order.route';
 import { productRouter } from './routes/product.route';
 import { profileRouter } from './routes/profile.route';
+import { reviewRouter } from './routes/review.route';
 
 const healthResponse = { ok: true };
 const serviceName = 'be-x43-demo';
@@ -27,7 +28,8 @@ const apiRoutes = [
   ['/products', productRouter],
   ['/cart', cartRouter],
   ['/orders', orderRouter],
-  ['/profile', profileRouter]
+  ['/profile', profileRouter],
+  ['/reviews', reviewRouter]
 ] as const;
 
 let isDbConnected = false;
@@ -121,4 +123,5 @@ if (require.main === module) {
     process.exit(1);
   });
 }
+
 

@@ -1,6 +1,8 @@
-import { Request, Response } from 'express';
+﻿import { Request, Response } from 'express';
 import { ProductModel } from '../models/product.model';
 import { uploadImage } from '../services/cloudinary.service';
+import { getPurchaseRating, getPurchaseRatings, type PurchaseRating } from '../services/product-rating.service';
+import { ReviewModel } from '../models/review.model';
 
 const toNumber = (value: unknown, fallback = 0) => {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
@@ -17,6 +19,7 @@ const toBoolean = (value: unknown, fallback = false) => {
   return fallback;
 };
 
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const slugify = (value: string) =>
   value
     .toLowerCase()
@@ -24,7 +27,7 @@ const slugify = (value: string) =>
     .replace(/[^a-z0-9\u00C0-\u024F\u1E00-\u1EFF]+/gu, '-')
     .replace(/^-+|-+$/g, '');
 
-const toProductDto = (product: any) => ({
+const toProductDto = (product: any, purchaseRating?: PurchaseRating) => ({
   id: product._id,
   name: product.name,
   slug: product.slug,
@@ -38,10 +41,15 @@ const toProductDto = (product: any) => ({
   brand: product.brand,
   sku: product.sku,
   stock: product.stock,
-  rating: product.rating,
-  reviewCount: product.reviewCount,
+  rating: purchaseRating?.rating ?? product.rating,
+  reviewCount: purchaseRating?.reviewCount ?? product.reviewCount,
+  purchaseCount: purchaseRating?.purchaseCount ?? 0,
   isFeatured: product.isFeatured,
   isNew: product.isNewProduct,
+  isFlashSale: product.isFlashSale,
+  flashSalePrice: product.flashSalePrice,
+  flashSaleStartsAt: product.flashSaleStartsAt,
+  flashSaleEndsAt: product.flashSaleEndsAt,
   tags: product.tags ?? [],
   active: product.active,
   createdAt: product.createdAt,
@@ -78,6 +86,10 @@ export const createProduct = async (req: Request, res: Response) => {
       reviewCount?: string | number;
       isFeatured?: string | boolean;
       isNew?: string | boolean;
+      isFlashSale?: string | boolean;
+      flashSalePrice?: string | number;
+      flashSaleStartsAt?: string;
+      flashSaleEndsAt?: string;
       tags?: string[] | string;
       active?: string | boolean;
       image?: string;
@@ -107,6 +119,10 @@ export const createProduct = async (req: Request, res: Response) => {
       reviewCount: toNumber(payload.reviewCount, 0),
       isFeatured: toBoolean(payload.isFeatured, false),
       isNewProduct: toBoolean(payload.isNew, false),
+      isFlashSale: toBoolean(payload.isFlashSale, false),
+      flashSalePrice: payload.flashSalePrice !== undefined ? toNumber(payload.flashSalePrice) : undefined,
+      flashSaleStartsAt: payload.flashSaleStartsAt || undefined,
+      flashSaleEndsAt: payload.flashSaleEndsAt || undefined,
       tags,
       active: toBoolean(payload.active, true)
     });
@@ -123,6 +139,7 @@ export const createProduct = async (req: Request, res: Response) => {
 export const listProducts = async (req: Request, res: Response) => {
   const category = typeof req.query.category === 'string' ? req.query.category : undefined;
   const featured = req.query.featured === 'true';
+  const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
   const limit = Number(req.query.limit ?? 12);
   const page = Number(req.query.page ?? 1);
   const skip = (page - 1) * limit;
@@ -130,14 +147,25 @@ export const listProducts = async (req: Request, res: Response) => {
   const filter: Record<string, unknown> = { active: true };
   if (category) filter.category = category;
   if (featured) filter.isFeatured = true;
+  if (search) {
+    const regex = new RegExp(escapeRegExp(search), 'i');
+    filter.$or = [
+      { name: regex },
+      { description: regex },
+      { category: regex },
+      { brand: regex },
+      { tags: regex }
+    ];
+  }
 
   const [items, total] = await Promise.all([
     ProductModel.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
     ProductModel.countDocuments(filter)
   ]);
+  const purchaseRatings = await getPurchaseRatings(items.map((item) => item._id));
 
   return res.json({
-    items: items.map(toProductDto),
+    items: items.map((item) => toProductDto(item, purchaseRatings.get(String(item._id)))),
     page,
     limit,
     total,
@@ -148,13 +176,28 @@ export const listProducts = async (req: Request, res: Response) => {
 export const getProductBySlug = async (req: Request, res: Response) => {
   const product = await ProductModel.findOne({ slug: req.params.slug, active: true }).lean();
   if (!product) return res.status(404).json({ message: 'Product not found' });
-  return res.json(toProductDto(product));
+
+  const [purchaseRating, reviews] = await Promise.all([
+    getPurchaseRating(product._id),
+    ReviewModel.find({ $or: [{ product: product._id }, { productSlug: product.slug }] }).populate('user', 'email displayName').sort({ createdAt: -1 }).limit(20).lean()
+  ]);
+
+  return res.json({
+    ...toProductDto(product, purchaseRating),
+    reviews: reviews.map((review: any) => ({
+      id: String(review._id),
+      rating: review.rating,
+      content: review.content,
+      createdAt: review.createdAt,
+      customerName: review.user?.displayName || review.user?.email || 'Khách hàng'
+    }))
+  });
 };
 
 export const getProductById = async (req: Request, res: Response) => {
   const product = await ProductModel.findById(req.params.id).lean();
   if (!product) return res.status(404).json({ message: 'Product not found' });
-  return res.json(toProductDto(product));
+  return res.json(toProductDto(product, await getPurchaseRating(product._id)));
 };
 
 export const updateProduct = async (req: Request, res: Response) => {
@@ -170,8 +213,9 @@ export const updateProduct = async (req: Request, res: Response) => {
     }
     if (typeof body.isFeatured === 'string') body.isFeatured = body.isFeatured === 'true';
     if (typeof body.isNew === 'string') body.isNewProduct = body.isNew === 'true';
+    if (typeof body.isFlashSale === 'string') body.isFlashSale = body.isFlashSale === 'true';
     if (typeof body.active === 'string') body.active = body.active === 'true';
-    for (const key of ['price', 'compareAtPrice', 'discountPercent', 'stock', 'rating', 'reviewCount'] as const) {
+    for (const key of ['price', 'compareAtPrice', 'discountPercent', 'flashSalePrice', 'stock'] as const) {
       if (typeof body[key] === 'string' && body[key] !== '') {
         body[key] = Number(body[key]);
       }
@@ -200,3 +244,13 @@ export const deleteProduct = async (req: Request, res: Response) => {
   if (!deleted) return res.status(404).json({ message: 'Product not found' });
   return res.json({ message: 'Product deleted successfully' });
 };
+
+
+
+
+
+
+
+
+
+

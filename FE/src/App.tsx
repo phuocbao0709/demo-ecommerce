@@ -17,12 +17,14 @@ import { OrderDetailPage } from "@/modules/order/pages/OrderDetailPage";
 import { AdminProductsPage } from "@/modules/admin/pages/AdminProductsPage";
 import { ProfilePage } from "@/modules/profile/pages/ProfilePage";
 import { ProductDetailPage } from "@/modules/product/pages/ProductDetailPage";
+import { FavoritesPage } from "@/modules/favorites/pages/FavoritesPage";
 
 function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/categories" element={<CategoryPage />} />
+      <Route path="/favorites" element={<FavoritesPage />} />
       <Route path="/products/:slug" element={<ProductDetailPage />} />
       <Route path="/cart" element={<CartPage />} />
       <Route path="/checkout/success" element={<CheckoutSuccessPage />} />

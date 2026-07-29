@@ -25,8 +25,11 @@ const emptyOrderMetrics = {
 export const getAdminDashboard = async (_req: Request, res: Response) => {
   const now = new Date();
   const lastWeek = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const last30Days = new Date(now);
+  last30Days.setDate(now.getDate() - 29);
+  last30Days.setHours(0, 0, 0, 0);
 
-  const [productStats, bannerStats, usersTotal, newUsers, orderStatsRaw, orders, topProductsRaw] = await Promise.all([
+  const [productStats, bannerStats, usersTotal, newUsers, orderStatsRaw, orderChartRaw, orders, topProductsRaw] = await Promise.all([
     ProductModel.aggregate([
       {
         $group: {
@@ -48,6 +51,7 @@ export const getAdminDashboard = async (_req: Request, res: Response) => {
     UserModel.countDocuments(),
     UserModel.countDocuments({ createdAt: { $gte: lastWeek } }),
     OrderModel.aggregate([
+      { $match: { createdAt: { $gte: last30Days } } },
       {
         $group: {
           _id: null,
@@ -58,9 +62,20 @@ export const getAdminDashboard = async (_req: Request, res: Response) => {
         }
       }
     ]),
-    OrderModel.find().populate('user', 'email displayName').sort({ createdAt: -1 }).limit(8).lean(),
     OrderModel.aggregate([
-      { $match: { status: 'paid' } },
+      { $match: { createdAt: { $gte: last30Days } } },
+      {
+        $group: {
+          _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: 'Asia/Ho_Chi_Minh' } },
+          orderCount: { $sum: 1 },
+          revenue: { $sum: { $cond: [{ $eq: ['$status', 'paid'] }, '$total', 0] } }
+        }
+      },
+      { $sort: { _id: 1 } }
+    ]),
+    OrderModel.find({ createdAt: { $gte: last30Days } }).populate('user', 'email displayName').sort({ createdAt: -1 }).limit(8).lean(),
+    OrderModel.aggregate([
+      { $match: { status: 'paid', createdAt: { $gte: last30Days } } },
       { $unwind: '$items' },
       {
         $group: {
@@ -79,6 +94,20 @@ export const getAdminDashboard = async (_req: Request, res: Response) => {
   const products = productStats[0] ?? { productCount: 0, activeProductCount: 0 };
   const banners = bannerStats[0] ?? { bannerCount: 0, activeBannerCount: 0 };
   const orderStats = orderStatsRaw[0] ?? emptyOrderMetrics;
+  const chartByDate = new Map(orderChartRaw.map((item) => [item._id, item]));
+  const orderChart = Array.from({ length: 30 }).map((_, index) => {
+    const date = new Date(last30Days);
+    date.setDate(last30Days.getDate() + index + 1);
+    const key = date.toISOString().slice(0, 10);
+    const item = chartByDate.get(key);
+
+    return {
+      date: key,
+      label: new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' }).format(date),
+      orderCount: item?.orderCount ?? 0,
+      revenue: item?.revenue ?? 0
+    };
+  });
 
   return res.json({
     metrics: {
@@ -93,6 +122,7 @@ export const getAdminDashboard = async (_req: Request, res: Response) => {
       usersTotal,
       newUsers
     },
+    orderChart,
     recentOrders: orders.map(mapOrder),
     topProducts: topProductsRaw.map((item) => ({
       id: String(item._id),
@@ -100,11 +130,27 @@ export const getAdminDashboard = async (_req: Request, res: Response) => {
       image: item.image,
       orderCount: item.orderCount,
       revenue: item.revenue
-    }))
+    })),
+    flashSaleCount: await ProductModel.countDocuments({ active: true, isFlashSale: true }),
+    categories: await ProductModel.distinct('category', { active: true })
   });
 };
 
 export const getAdminOrders = async (_req: Request, res: Response) => {
   const orders = await OrderModel.find().populate('user', 'email displayName').sort({ createdAt: -1 }).limit(50).lean();
   return res.json({ items: orders.map(mapOrder) });
+};
+export const cancelAdminOrder = async (req: Request, res: Response) => {
+  const order = await OrderModel.findById(req.params.id);
+  if (!order) return res.status(404).json({ message: 'Order not found' });
+
+  if (order.status === 'cancelled') {
+    return res.status(400).json({ message: 'Order has already been cancelled' });
+  }
+
+  order.status = 'cancelled';
+  await order.save();
+  await order.populate('user', 'email displayName');
+
+  return res.json(mapOrder(order.toObject()));
 };

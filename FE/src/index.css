@@ -64,6 +64,10 @@
   border-color: var(--color-border);
 }
 
+html {
+  font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
+}
+
 body {
   min-height: 100vh;
   background: var(--color-background);
@@ -71,4 +75,11 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }

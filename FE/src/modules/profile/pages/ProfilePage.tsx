@@ -37,9 +37,9 @@ export const ProfilePage = () => {
   return (
     <div className="space-y-8">
       <div className="border-b border-border pb-6">
-        <h1 className="text-3xl font-semibold tracking-tight text-primary">Thong tin user</h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-primary">Thông tin user</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Quan ly thong tin tai khoan LUXE va cap nhat ho so ca nhan cua ban.
+          Quản lý thong tin tai khoan LUXE va cap nhat ho so ca nhan cua ban.
         </p>
       </div>
 
@@ -94,7 +94,7 @@ export const ProfilePage = () => {
         </div>
 
         <div className="rounded-xl border border-border bg-card p-8 shadow-[0_4px_20px_rgba(0,0,0,0.05)] lg:col-span-2">
-          <h2 className="mb-6 text-lg font-semibold text-primary">Cap nhat thong tin</h2>
+          <h2 className="mb-6 text-lg font-semibold text-primary">Cập nhật thông tin</h2>
           {user ? (
             <ProfileEditForm
               defaultValues={{
@@ -105,11 +105,13 @@ export const ProfilePage = () => {
               onSuccess={fetchUser}
             />
           ) : (
-            <p className="text-sm text-muted-foreground">Dang tai...</p>
+            <p className="text-sm text-muted-foreground">Đang tải...</p>
           )}
         </div>
       </div>
     </div>
   );
 };
+
+
 

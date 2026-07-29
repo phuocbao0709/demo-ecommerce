@@ -30,6 +30,7 @@ const formatPrice = (value: number) => `${new Intl.NumberFormat('vi-VN').format(
 export const OrdersPage = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
 
   useEffect(() => {
     const run = async () => {
@@ -44,6 +45,21 @@ export const OrdersPage = () => {
     void run();
   }, []);
 
+
+  const handleCancelOrder = async (order: Order) => {
+    if (order.status === 'cancelled' || cancellingId) return;
+    const confirmed = window.confirm('Bạn chắc chắn muốn hủy đơn hàng này?');
+    if (!confirmed) return;
+
+    setCancellingId(order.id);
+    try {
+      const response = await orderApi.cancel(order.id);
+      const cancelledOrder = response.data as Order;
+      setOrders((current) => current.map((item) => (item.id === order.id ? cancelledOrder : item)));
+    } finally {
+      setCancellingId(null);
+    }
+  };
   if (loading) {
     return <main className="mx-auto max-w-6xl px-4 py-10">Loading...</main>;
   }
@@ -86,9 +102,16 @@ export const OrdersPage = () => {
                   <div className="text-right">
                     <p className="text-xs text-slate-500">Tổng tiền</p>
                     <p className="mt-1 text-2xl font-bold text-primary">{formatPrice(order.total)}</p>
-                    <Link to={`/orders/${order.id}`} className="mt-3 inline-flex rounded-xl border px-4 py-2 text-sm font-semibold text-primary hover:bg-slate-50">
-                      Xem chi tiết
-                    </Link>
+                    <div className="mt-3 flex flex-wrap justify-end gap-2">
+                      <Link to={`/orders/${order.id}`} className="inline-flex rounded-xl border px-4 py-2 text-sm font-semibold text-primary hover:bg-slate-50">
+                        Xem chi tiết
+                      </Link>
+                      {order.status !== 'cancelled' ? (
+                        <button type="button" onClick={() => handleCancelOrder(order)} disabled={cancellingId === order.id} className="inline-flex rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60">
+                          {cancellingId === order.id ? 'Đang hủy...' : 'Hủy đơn'}
+                        </button>
+                      ) : null}
+                    </div>
                   </div>
                 </div>
 
@@ -113,3 +136,4 @@ export const OrdersPage = () => {
     </main>
   );
 };
+
